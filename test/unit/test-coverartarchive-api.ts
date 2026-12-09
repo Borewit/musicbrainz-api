@@ -1,6 +1,12 @@
 import { assert } from 'chai';
 import sinon from 'sinon';
-import { CoverArtArchiveApi, CoverArtArchiveApiError } from '../../lib/coverartarchive-api.js';
+import {
+  CoverArtArchiveApi,
+  CoverArtArchiveApiError,
+  type CoverSize,
+  findFrontImage,
+  type IImage
+} from '../../lib/coverartarchive-api.js';
 import { HttpClient } from '../../lib/http-client.js';
 
 const releaseGroupId = 'c8b19d4b-ccac-48e6-8848-4b9a0a4e24c0';
@@ -287,6 +293,42 @@ describe('Cover Art Archive public endpoints', () => {
     assert.strictEqual(fetchStub.firstCall.args[1]?.redirect, 'manual');
   });
 
+  for (const size of [250, 500, 1200] as const) {
+    it(`requests the ${size} pixel thumbnail of a release-group cover`, async () => {
+      const fetchStub = sinon.stub(globalThis, 'fetch').resolves(
+        new Response('', {
+          status: 307,
+          headers: { Location: `https://example.test/front-${size}.jpg` }
+        })
+      );
+      assert.deepEqual(await new CoverArtArchiveApi().getReleaseGroupCover('rg-id', 'front', { size }), {
+        url: `https://example.test/front-${size}.jpg`
+      });
+      assert.strictEqual(new URL(String(fetchStub.firstCall.args[0])).pathname, `/release-group/rg-id/front-${size}`);
+    });
+  }
+
+  it('requests the thumbnail of a release back cover', async () => {
+    const fetchStub = sinon
+      .stub(globalThis, 'fetch')
+      .resolves(new Response('', { status: 307, headers: { Location: 'https://example.test/back-500.jpg' } }));
+    await new CoverArtArchiveApi().getReleaseCover('release-id', 'back', { size: 500 });
+    assert.strictEqual(new URL(String(fetchStub.firstCall.args[0])).pathname, '/release/release-id/back-500');
+  });
+
+  it('rejects an unsupported cover size without a request', async () => {
+    const fetchStub = sinon.stub(globalThis, 'fetch');
+    const error = await new CoverArtArchiveApi()
+      .getReleaseCover('release-id', 'front', { size: 300 as CoverSize })
+      .then(
+        () => undefined,
+        error => error
+      );
+    assert.instanceOf(error, RangeError);
+    assert.strictEqual(error.message, 'Unsupported cover size: 300; use one of 250, 500, 1200');
+    assert.strictEqual(fetchStub.callCount, 0);
+  });
+
   for (const [status, message] of [
     [400, 'Invalid UUID'],
     [405, 'Invalid HTTP method'],
@@ -301,4 +343,55 @@ describe('Cover Art Archive public endpoints', () => {
       assert.strictEqual(error.message, message);
     });
   }
+});
+
+describe('findFrontImage', () => {
+  function image(id: string, front: boolean, types: IImage['types']): IImage {
+    return {
+      id,
+      front,
+      back: false,
+      types,
+      edit: 1,
+      image: `https://example.test/${id}.jpg`,
+      comment: '',
+      approved: true,
+      thumbnails: { large: '', small: '', '250': '' }
+    };
+  }
+
+  it('prefers the image flagged as front', () => {
+    const images = [image('a', false, ['Front']), image('b', true, ['Front'])];
+    assert.strictEqual(findFrontImage({ images, release: '' })?.id, 'b');
+  });
+
+  it('falls back to the first image with the Front type', () => {
+    const images = [image('a', false, ['Back']), image('b', false, ['Booklet', 'Front']), image('c', false, ['Front'])];
+    assert.strictEqual(findFrontImage({ images, release: '' })?.id, 'b');
+  });
+
+  it('returns undefined for a not-found result', async () => {
+    const fetchStub = sinon.stub(globalThis, 'fetch');
+    fetchStub.onFirstCall().resolves(
+      new Response(JSON.stringify({ error: 'Not Found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' }
+      })
+    );
+    fetchStub.onSecondCall().resolves(new Response('<html>Not found</html>', { status: 404 }));
+    const api = new CoverArtArchiveApi();
+    try {
+      assert.isUndefined(findFrontImage(await api.getReleaseGroupCovers(releaseGroupId)));
+      assert.isUndefined(findFrontImage(await api.getReleaseGroupCovers(releaseGroupId)));
+    } finally {
+      sinon.restore();
+    }
+    assert.isUndefined(findFrontImage(null));
+    assert.isUndefined(findFrontImage(undefined));
+  });
+
+  it('returns undefined without a front image', () => {
+    assert.isUndefined(findFrontImage({ images: [image('a', false, ['Back'])], release: '' }));
+    assert.isUndefined(findFrontImage({ images: [], release: '' }));
+  });
 });

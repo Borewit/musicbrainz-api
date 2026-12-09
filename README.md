@@ -673,6 +673,34 @@ fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
 })
 ```
 
+#### Fetch a cover thumbnail
+
+Pass a `size` of `250`, `500` or `1200` pixels to get the URL of a thumbnail instead of the original image.
+This works for `getReleaseCover()` and `getReleaseGroupCover()`, for the front and the back cover.
+
+```js
+import { CoverArtArchiveApi } from 'musicbrainz-api';
+
+const coverArtArchiveApiClient = new CoverArtArchiveApi();
+
+const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCover('c8b19d4b-ccac-48e6-8848-4b9a0a4e24c0', 'front', { size: 1200 });
+console.log(`Cover art thumbnail url=${coverInfo.url}`);
+```
+
+#### Pick the front image from the cover art information
+
+`findFrontImage()` returns the image flagged as front, otherwise the first image with the type `Front`, or `undefined`,
+also when the release or release group has no cover art.
+
+```js
+import { CoverArtArchiveApi, findFrontImage } from 'musicbrainz-api';
+
+const coverArtArchiveApiClient = new CoverArtArchiveApi();
+
+const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCovers('c8b19d4b-ccac-48e6-8848-4b9a0a4e24c0');
+const front = findFrontImage(coverInfo);
+console.log(`Front cover url=${front?.thumbnails['1200'] ?? front?.image}`);
+```
 ## Tag files from MusicBrainz
 
 The subpath export `musicbrainz-api/tags` turns a recording lookup into tags, as [Picard](https://picard.musicbrainz.org/) writes them.
