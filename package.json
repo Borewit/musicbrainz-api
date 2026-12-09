@@ -3,13 +3,19 @@
   "version": "2.0.1",
   "description": "MusicBrainz API client for reading and submitting metadata",
   "exports": {
-    "node": {
-      "types": "./lib/entry-node.d.ts",
-      "default": "./lib/entry-node.js"
+    ".": {
+      "node": {
+        "types": "./lib/entry-node.d.ts",
+        "default": "./lib/entry-node.js"
+      },
+      "default": {
+        "types": "./lib/entry-default.d.ts",
+        "default": "./lib/entry-default.js"
+      }
     },
-    "default": {
-      "types": "./lib/entry-default.d.ts",
-      "default": "./lib/entry-default.js"
+    "./tags": {
+      "types": "./lib/tags.d.ts",
+      "default": "./lib/tags.js"
     }
   },
   "types": "lib/entry-default.d.ts",
@@ -29,6 +35,8 @@
     "tag",
     "tags",
     "Picard",
+    "tagging",
+    "music-metadata",
     "json",
     "xml",
     "web",
