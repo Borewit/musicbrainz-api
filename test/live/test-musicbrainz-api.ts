@@ -1408,7 +1408,7 @@ describe('Live integration tests', () => {
     it('Get all cover-art for release Formidable', async () => {
       const coverArtArchiveApiClient = new CoverArtArchiveApi();
       const releaseCoversInfo = await coverArtArchiveApiClient.getReleaseCovers(mbid.release.Formidable);
-      assert.isDefined(releaseCoversInfo);
+      assert.isNotNull(releaseCoversInfo);
       assert.strictEqual(
         releaseCoversInfo.release,
         releaseMusicBrainzBaseUrl + mbid.release.Formidable,
@@ -1430,7 +1430,7 @@ describe('Live integration tests', () => {
     it('Get cover information for release group Formidable', async () => {
       const coverArtArchiveApiClient = new CoverArtArchiveApi();
       const releaseCoversInfo = await coverArtArchiveApiClient.getReleaseGroupCovers(mbid.releaseGroup.Formidable);
-      assert.isDefined(releaseCoversInfo);
+      assert.isNotNull(releaseCoversInfo);
       assert.isDefined(releaseCoversInfo.images, 'releaseCoversInfo.images');
       assert.ok(releaseCoversInfo.images.length > 0, 'releaseCoversInfo.images.length > 0');
     });
@@ -1452,9 +1452,7 @@ describe('Live integration tests', () => {
       const releaseCoversInfo = await coverArtArchiveApiClient.getReleaseGroupCovers(
         'a8d5bd1b-e325-462d-af75-13ff94353101'
       );
-      assert.isDefined(releaseCoversInfo);
-      // @ts-expect-error
-      assert.isDefined(releaseCoversInfo.error);
+      assert.isNull(releaseCoversInfo);
     });
 
     it('Failure test for the content type of the api', async () => {
