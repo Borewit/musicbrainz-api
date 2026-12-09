@@ -21,6 +21,10 @@ export interface IHttpClientOptions {
    */
   accessToken?: string;
   followRedirects?: boolean;
+  /**
+   * Time limit for each request attempt, in whole milliseconds from 1 to 2147483647 (about 24.8 days); no limit by default.
+   */
+  requestTimeout?: number;
 }
 
 export interface IFetchOptions {
@@ -37,7 +41,11 @@ function isTransientConnectionError(err: unknown): boolean {
     return false;
   }
 
-  const error = err as { code?: unknown; cause?: unknown; errors?: unknown };
+  const error = err as { name?: unknown; code?: unknown; cause?: unknown; errors?: unknown };
+  // The attempt ran out of its `requestTimeout`
+  if (error.name === 'TimeoutError') {
+    return true;
+  }
   // Node can mix IPv4 timeouts with unreachable IPv6 addresses in one aggregate.
   if (Array.isArray(error.errors)) {
     return error.errors.length > 0 && error.errors.every(isTransientConnectionError);
@@ -56,8 +64,21 @@ function isTransientConnectionError(err: unknown): boolean {
   return isTransientConnectionError(error.cause);
 }
 
+/** The longest timer Node.js runs: a longer delay is replaced by 1 ms */
+const maxRequestTimeout = 2147483647;
+
 export class HttpClient {
-  public constructor(protected httpOptions: IHttpClientOptions) {}
+  public constructor(protected httpOptions: IHttpClientOptions) {
+    const { requestTimeout } = httpOptions;
+    if (
+      requestTimeout !== undefined &&
+      !(Number.isInteger(requestTimeout) && requestTimeout >= 1 && requestTimeout <= maxRequestTimeout)
+    ) {
+      throw new RangeError(
+        `requestTimeout must be a whole number of milliseconds from 1 to ${maxRequestTimeout}, not ${requestTimeout}`
+      );
+    }
+  }
 
   public get(path: string, options?: IFetchOptions): Promise<Response> {
     return this._fetch('get', path, options);
@@ -113,11 +134,16 @@ export class HttpClient {
       }
       ++attempt;
       const retryDelay = retryTimeout * attempt;
+      const signal =
+        this.httpOptions.requestTimeout !== undefined
+          ? AbortSignal.timeout(this.httpOptions.requestTimeout)
+          : undefined;
       let response: Response;
       try {
         response = await fetch(url, {
           method,
           ...requestOptions,
+          signal,
           headers,
           body: requestOptions.body,
           redirect: requestOptions.followRedirects === false ? 'manual' : 'follow'
