@@ -126,7 +126,10 @@ const config = {
 
     // Optional: Maximum GET attempts, including the initial request (default: 10)
     // Set to 1 to disable retries
-    retryLimit: 10
+    retryLimit: 10,
+
+    // Optional: Time limit for each request attempt in milliseconds (default: no limit)
+    requestTimeout: 15000
 };
 
 const mbApi = new MusicBrainzApi(config);

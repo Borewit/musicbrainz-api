@@ -237,6 +237,12 @@ export interface IMusicBrainzConfig {
    * Defaults to 10. Set to 1 to disable retries.
    */
   retryLimit?: number;
+  /**
+   * Time limit for each request attempt in milliseconds, including reading the response body.
+   * A GET attempt which times out before the response arrives is retried, within `retryLimit`. No limit by default.
+   * A whole number from 1 to 2147483647; another value throws a `RangeError` when the client is created.
+   */
+  requestTimeout?: number;
 }
 
 interface IInternalConfig extends IMusicBrainzConfig {
@@ -305,6 +311,7 @@ export class MusicBrainzApi {
     return {
       baseUrl: this.config.baseUrl,
       timeout: 500,
+      requestTimeout: this.config.requestTimeout,
       userAgent: `${this.config.appName}/${this.config.appVersion} ( ${this.config.appContactInfo} )`,
       // Keep transport credentials in sync with the public API configuration.
       get accessToken() {
