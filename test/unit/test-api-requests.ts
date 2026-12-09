@@ -132,6 +132,47 @@ describe('MusicBrainz request and response contracts', () => {
     assert.notProperty(result.urls[2], 'relations');
   });
 
+  it('normalizes the singular track list of media in recording search results (SEARCH-769)', async () => {
+    const searchTracks = [{ id: 'track-1', position: 3, number: '3', title: 'Formidable', length: 213000 }];
+    const currentTracks = [{ id: 'track-2', position: 1, number: '1', title: 'Current', length: 1000 }];
+    fetchStub.resolves(
+      new Response(
+        JSON.stringify({
+          count: 1,
+          offset: 0,
+          recordings: [
+            {
+              id: recordingId,
+              title: 'Formidable',
+              releases: [
+                {
+                  id: 'release-1',
+                  media: [
+                    { position: 1, 'track-count': 13, 'track-offset': 2, track: searchTracks },
+                    { position: 2, 'track-count': 1, tracks: currentTracks, track: searchTracks },
+                    { position: 3, 'track-count': 0 }
+                  ]
+                },
+                { id: 'release-2' }
+              ]
+            },
+            { id: 'recording-without-releases', title: 'Other' }
+          ]
+        })
+      )
+    );
+    const result = await api.search('recording', { query: 'rid:test' });
+    const media = result.recordings[0].releases?.[0].media ?? [];
+    assert.deepEqual(media[0].tracks as unknown, searchTracks);
+    assert.deepEqual(media[1].tracks as unknown, currentTracks);
+    assert.notProperty(media[2], 'tracks');
+  });
+
+  it('accepts a recording search result without recordings', async () => {
+    fetchStub.resolves(new Response(JSON.stringify({ count: 0, offset: 0 })));
+    assert.deepEqual(await api.search('recording', { query: 'rid:none' }), { count: 0, offset: 0 } as unknown);
+  });
+
   for (const { body, headers, detail } of [
     { body: '{"error":"Invalid query"}', headers: { 'Content-Type': 'application/json' }, detail: 'Invalid query' },
     { body: '<html>Bad request</html>', headers: { 'Content-Type': 'text/html' }, detail: 'Bad Request' }

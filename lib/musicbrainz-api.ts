@@ -532,6 +532,22 @@ export class MusicBrainzApi {
       }
     }
 
+    // Temporary workaround for https://tickets.metabrainz.org/browse/SEARCH-769:
+    // recording search results list the tracks of a medium under `track` instead of `tracks`.
+    // Should be resolved by https://github.com/metabrainz/mb-solr/pull/73
+    if (entity === 'recording' && query.query !== undefined) {
+      for (const recording of (result as mb.IRecordingList).recordings ?? []) {
+        for (const release of recording.releases ?? []) {
+          for (const medium of release.media ?? []) {
+            const legacy = medium as mb.IMedium & { track?: mb.ITrack[] };
+            if (!medium.tracks && legacy.track) {
+              medium.tracks = legacy.track;
+            }
+          }
+        }
+      }
+    }
+
     return result;
   }
 

@@ -1182,6 +1182,43 @@ describe('Live integration tests', () => {
           });
         });
 
+        describe('search recordings: track list of media (SEARCH-769)', () => {
+          // Recording search: Formidable by Stromae on the release Racine carrée
+          const query = `rid:${mbid.recording.Formidable} AND reid:${mbid.release.Formidable}`;
+
+          it('MusicBrainz still lists the tracks of a medium under `track`', async () => {
+            // This regression test fails once MusicBrainz fixes SEARCH-769 (https://github.com/metabrainz/mb-solr/pull/73).
+            // Then remove the SEARCH-769 workaround in MusicBrainzApi.search(), and this test.
+            const raw = await mbApi.restGet<{ recordings: { releases?: { media?: Record<string, unknown>[] }[] }[] }>(
+              '/recording/',
+              { query }
+            );
+            const media = raw.recordings
+              .flatMap(recording => recording.releases ?? [])
+              .flatMap(release => release.media ?? []);
+            assert.isAtLeast(media.length, 1, 'media');
+            for (const medium of media) {
+              assert.property(medium, 'track', 'SEARCH-769 is fixed: remove the workaround in MusicBrainzApi.search()');
+              assert.notProperty(
+                medium,
+                'tracks',
+                'SEARCH-769 is fixed: remove the workaround in MusicBrainzApi.search()'
+              );
+            }
+          });
+
+          it('search() gives the tracks of a medium under `tracks`', async () => {
+            const result = await mbApi.search('recording', { query });
+            const media = result.recordings
+              .flatMap(recording => recording.releases ?? [])
+              .flatMap(release => release.media ?? []);
+            assert.isAtLeast(media.length, 1, 'media');
+            for (const medium of media) {
+              assert.isArray(medium.tracks, 'medium.tracks');
+            }
+          });
+        });
+
         describe('search release', () => {
           it('find release-group: Racine carrée', async () => {
             const result = await mbApi.search('release', { query: { release: 'Racine carrée' } });
