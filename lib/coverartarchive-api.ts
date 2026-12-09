@@ -40,6 +40,32 @@ export interface IImage {
 
 export type CoverType = 'front' | 'back';
 
+/**
+ * Thumbnail size in pixels, as served by the Cover Art Archive.
+ */
+export type CoverSize = 250 | 500 | 1200;
+
+export interface ICoverOptions {
+  /**
+   * Request a thumbnail of this size instead of the original image.
+   */
+  size?: CoverSize;
+}
+
+const coverSizes: readonly CoverSize[] = [250, 500, 1200];
+
+/**
+ * Pick the front image from the cover art information:
+ * the image flagged as front, otherwise the first image with the type `Front`.
+ * @param coversInfo Result of `getReleaseCovers()` or `getReleaseGroupCovers()`,
+ * which may be a not-found result without images
+ * @returns The front image, or `undefined` if there is none
+ */
+export function findFrontImage(coversInfo: ICoversInfo | null | undefined): IImage | undefined {
+  const images = Array.isArray(coversInfo?.images) ? coversInfo.images : [];
+  return images.find(image => image.front) ?? images.find(image => image.types?.includes('Front'));
+}
+
 export interface ICoversInfo {
   images: IImage[];
   release: string;
@@ -187,9 +213,10 @@ export class CoverArtArchiveApi {
    * @releaseId Release MBID
    * @param releaseId MusicBrainz Release MBID
    * @param coverType Front or back cover
+   * @param options Optional thumbnail size
    */
-  public getReleaseCover(releaseId: string, coverType: CoverType): Promise<ICoverInfo> {
-    return this.getCover(releaseId, 'release', coverType);
+  public getReleaseCover(releaseId: string, coverType: CoverType, options?: ICoverOptions): Promise<ICoverInfo> {
+    return this.getCover(releaseId, 'release', coverType, options);
   }
 
   /**
@@ -197,19 +224,25 @@ export class CoverArtArchiveApi {
    * @releaseId Release-group MBID
    * @param releaseGroupId MusicBrainz Release-group MBID
    * @param coverType Front or back cover
+   * @param options Optional thumbnail size
    */
-  public getReleaseGroupCover(releaseGroupId: string, coverType: CoverType): Promise<ICoverInfo> {
-    return this.getCover(releaseGroupId, 'release-group', coverType);
+  public getReleaseGroupCover(
+    releaseGroupId: string,
+    coverType: CoverType,
+    options?: ICoverOptions
+  ): Promise<ICoverInfo> {
+    return this.getCover(releaseGroupId, 'release-group', coverType, options);
   }
 
   private static makePath(
     releaseId: string,
     releaseType: 'release' | 'release-group' = 'release',
-    coverType?: CoverType
+    coverType?: CoverType,
+    size?: CoverSize
   ): string {
     const path = [releaseType, releaseId];
     if (coverType) {
-      path.push(coverType);
+      path.push(size === undefined ? coverType : `${coverType}-${size}`);
     }
     return `/${path.join('/')}`;
   }
@@ -242,13 +275,19 @@ export class CoverArtArchiveApi {
    * @param releaseId MusicBrainz Release Group MBID
    * @param releaseType Fetch covers for specific release or release-group
    * @param coverType Cover type
+   * @param options Optional thumbnail size
    */
   private async getCover(
     releaseId: string,
     releaseType: 'release' | 'release-group' = 'release',
-    coverType?: CoverType
+    coverType?: CoverType,
+    options: ICoverOptions = {}
   ): Promise<ICoverInfo> {
-    const url = await this.getCoverRedirect(CoverArtArchiveApi.makePath(releaseId, releaseType, coverType));
+    const { size } = options;
+    if (size !== undefined && !coverSizes.includes(size)) {
+      throw new RangeError(`Unsupported cover size: ${size}; use one of ${coverSizes.join(', ')}`);
+    }
+    const url = await this.getCoverRedirect(CoverArtArchiveApi.makePath(releaseId, releaseType, coverType, size));
     return { url: url };
   }
 }
