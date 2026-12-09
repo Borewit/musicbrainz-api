@@ -658,6 +658,41 @@ fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
 })
 ```
 
+## Tag files from MusicBrainz
+
+The subpath export `musicbrainz-api/tags` turns a recording lookup into tags, as [Picard](https://picard.musicbrainz.org/) writes them.
+The tags use the common property names of [music-metadata](https://github.com/Borewit/music-metadata),
+so the patch can be passed to its `updateFile()`, but neither package depends on the other.
+
+```js
+import { MusicBrainzApi } from 'musicbrainz-api';
+import { RECORDING_TAG_INCLUDES, sortReleases, toTagPatch } from 'musicbrainz-api/tags';
+import { updateFile } from 'music-metadata';
+
+const mbApi = new MusicBrainzApi({ appName: 'my-app', appVersion: '0.1.0', appContactInfo: 'user@mail.org' });
+
+const recording = await mbApi.lookup('recording', recordingId, RECORDING_TAG_INCLUDES);
+const [release] = sortReleases(recording.releases ?? []);
+const patch = toTagPatch(recording, { release: release?.id, acoustId });
+await updateFile(path, patch);
+```
+
+`toTagPatch(recording, options)` gives:
+- from the recording: `title`, `artist`, `artists`, `mbArtistId`, `genres`, `isrcs`, `mbRecordingId`, `mbWorkId`,
+  and the credits `composers`, `lyricists`, `writers`, `conductors`, `arrangers`, `producers`, `engineers`, `mixers` and `remixers`;
+- with `release`: `album`, `albumArtist`, `albumArtists`, `mbAlbumArtistId`, `mbReleaseId`, `mbReleaseGroupId`, `mbReleaseTrackId`,
+  `track`, `disk`, `date`, `originalDate`, `originalYear`, `releaseCountry`, `releaseStatus`, `releaseType`, `barcode` and `media`,
+  with the title and artist as credited on the release;
+- with a release from a release lookup (with `recordings`, `artist-credits`, `release-groups`, `media` and `labels`): also `labels`, `catalogNumber` and the number of discs;
+- with `acoustId`: `acoustId`.
+
+A tag the lookup does not give is left out of the patch, so the file keeps it; a tag MusicBrainz gives without a value is `null`, so the file loses it.
+Without a release, the release identifiers are `null`, as they may belong to the recording the file was tagged as before.
+Credits and genres are left out when MusicBrainz has none, as they may have been entered by hand.
+
+`formatArtistCredit()` joins an artist credit as the `artist` tag, for example `Simon & Garfunkel`.
+`sortReleases()` and `compareReleases()` put official releases first, then albums, EPs and singles, then other types and compilations; then the earliest.
+
 ## CommonJS backward compatibility
 
 I recommend CommonJS projects to consider upgrading their project to ECMAScript Module (ESM).
