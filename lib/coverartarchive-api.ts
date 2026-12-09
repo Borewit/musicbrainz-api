@@ -75,6 +75,9 @@ export class CoverArtArchiveApi {
     followRedirects: false
   });
 
+  /**
+   * @returns null for HTTP 404: no release or release group with this MBID, or one without cover art.
+   */
   private async getJson(path: string): Promise<unknown> {
     const response = await this.httpClient.get(path, {
       headers: {
@@ -87,12 +90,9 @@ export class CoverArtArchiveApi {
     const mediaType = contentType?.toLowerCase().split(';', 1)[0].trim();
     const isJson = mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
 
-    if (response.status === 404 && !isJson) {
+    if (response.status === 404) {
       await response.body?.cancel();
-      return {
-        error: 'Not Found',
-        help: 'For usage, please see: https://musicbrainz.org/development/mmd'
-      };
+      return null;
     }
 
     const body = await response.text();
@@ -110,10 +110,6 @@ export class CoverArtArchiveApi {
           });
         }
       }
-    }
-
-    if (response.status === 404 && json !== undefined) {
-      return json;
     }
 
     if (!response.ok) {
@@ -170,8 +166,9 @@ export class CoverArtArchiveApi {
    * Fetch release
    * @releaseId Release MBID
    * @param releaseId MusicBrainz Release MBID
+   * @returns null when there is no such MBID, or it has no cover art
    */
-  public getReleaseCovers(releaseId: string): Promise<ICoversInfo> {
+  public getReleaseCovers(releaseId: string): Promise<ICoversInfo | null> {
     return this.getCovers(releaseId, 'release');
   }
 
@@ -179,8 +176,9 @@ export class CoverArtArchiveApi {
    * Fetch release-group
    * @releaseGroupId Release-group MBID
    * @param releaseGroupId MusicBrainz Release Group MBID
+   * @returns null when there is no such MBID, or it has no cover art
    */
-  public getReleaseGroupCovers(releaseGroupId: string): Promise<ICoversInfo> {
+  public getReleaseGroupCovers(releaseGroupId: string): Promise<ICoversInfo | null> {
     return this.getCovers(releaseGroupId, 'release-group');
   }
 
@@ -226,8 +224,11 @@ export class CoverArtArchiveApi {
   private async getCovers(
     releaseId: string,
     releaseType: 'release' | 'release-group' = 'release'
-  ): Promise<ICoversInfo> {
-    const info = (await this.getJson(CoverArtArchiveApi.makePath(releaseId, releaseType))) as ICoversInfo;
+  ): Promise<ICoversInfo | null> {
+    const info = (await this.getJson(CoverArtArchiveApi.makePath(releaseId, releaseType))) as ICoversInfo | null;
+    if (info === null) {
+      return null;
+    }
     // Hack to correct http addresses into https
     if (info.release?.startsWith('http:')) {
       info.release = `https${info.release.substring(4)}`;

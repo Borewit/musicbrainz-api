@@ -238,34 +238,20 @@ describe('CoverArtArchiveApi response handling', () => {
     );
   });
 
-  it('keeps the existing not-found result for an HTML 404 response', async () => {
-    fetchStub.resolves(
-      new Response('<html>Not found</html>', {
-        status: 404,
-        headers: { 'Content-Type': 'text/html' }
-      })
-    );
+  for (const [description, body, contentType] of [
+    ['an HTML', '<html>Not found</html>', 'text/html'],
+    ['a JSON', JSON.stringify({ error: 'Not Found' }), 'application/json'],
+    ['an empty', null, undefined]
+  ] as const) {
+    it(`returns null for ${description} 404 response, without retrying`, async () => {
+      const headers: Record<string, string> = contentType ? { 'Content-Type': contentType } : {};
+      fetchStub.callsFake(async () => new Response(body, { status: 404, headers }));
 
-    const covers = await new CoverArtArchiveApi().getReleaseGroupCovers(releaseGroupId);
-
-    assert.deepEqual(covers as unknown, {
-      error: 'Not Found',
-      help: 'For usage, please see: https://musicbrainz.org/development/mmd'
+      assert.isNull(await new CoverArtArchiveApi().getReleaseGroupCovers(releaseGroupId));
+      assert.isNull(await new CoverArtArchiveApi().getReleaseCovers('release-id'));
+      assert.strictEqual(fetchStub.callCount, 2);
     });
-  });
-
-  it('returns the API error body for a JSON 404 response', async () => {
-    fetchStub.resolves(
-      new Response(JSON.stringify({ error: 'Not Found' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' }
-      })
-    );
-
-    const covers = await new CoverArtArchiveApi().getReleaseGroupCovers(releaseGroupId);
-
-    assert.deepEqual(covers as unknown, { error: 'Not Found' });
-  });
+  }
 });
 
 describe('Cover Art Archive public endpoints', () => {

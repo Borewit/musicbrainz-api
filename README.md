@@ -591,6 +591,13 @@ This library also supports the [Cover Art Archive API](https://musicbrainz.org/d
 
 #### Fetch available cover art information
 
+`getReleaseCovers()` and `getReleaseGroupCovers()` resolve to `null` when the Cover Art Archive answers 404:
+the MBID does not exist, or it has no cover art.
+Other HTTP errors reject with a `CoverArtArchiveApiError`.
+Only transient failures until the response arrives are retried: HTTP 429 and 503, and a connection that times out, is reset or finds the network unreachable.
+A network failure rejects with the error that `fetch` gives: a transient one once the retries are used up, any other, such as a failed DNS lookup (`ENOTFOUND`), at once.
+A failure while the response body is read is not retried: it rejects with the error that reading the body gives.
+
 ```js
 import { CoverArtArchiveApi } from 'musicbrainz-api';
 
@@ -598,6 +605,10 @@ const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
     const coverInfo = await coverArtArchiveApiClient.getReleaseCovers(releaseMbid);
+    if (coverInfo === null) {
+        console.log('No such release, or it has no cover art');
+        return;
+    }
     for(const image of coverInfo.images) {
         console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
     }
@@ -632,6 +643,10 @@ const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
     const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCovers(releaseMbid);
+    if (coverInfo === null) {
+        console.log('No such release group, or it has no cover art');
+        return;
+    }
     for(const image of coverInfo.images) {
         console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
     }
