@@ -97,7 +97,10 @@ jobs:
           fail_ci_if_error: true
           use_oidc: true
 
+      # The live tests call the MusicBrainz servers, which rate-limit and are often busy:
+      # run them on one Node.js version, as the mocked tests cover the others.
       - name: Live integration tests on Node.js ${{ matrix.node-version }}
+        if: matrix.node-version == '24.x'
         env:
           NODE_ENV: ci
           MBUSER: ${{ secrets.MBUSER }}

@@ -20,6 +20,7 @@ import {
   type IRecording,
   type IRelease,
   type IReleaseGroup,
+  MusicBrainzApiError,
   type RecordingIncludes,
   type ReleaseGroupIncludes,
   type ReleaseIncludes,
@@ -52,6 +53,26 @@ const testBotAccount = {
 
 async function readPackageInfo() {
   return JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf-8'));
+}
+
+/**
+ * Run a submission, and run it again after a pause while the server answers HTTP 503:
+ * the test server is often busy, and an immediate retry is answered the same way.
+ */
+async function submitWhileBusy(submit: () => Promise<void>, pausesInMs = [5000, 10000, 20000]): Promise<void> {
+  for (const pause of pausesInMs) {
+    try {
+      await submit();
+      return;
+    } catch (error) {
+      if (!(error instanceof MusicBrainzApiError) || error.status !== 503) {
+        throw error;
+      }
+      console.log(`MusicBrainz answered 503 (${error.message}); submitting again in ${pause / 1000} seconds`);
+      await new Promise(resolve => setTimeout(resolve, pause));
+    }
+  }
+  await submit();
 }
 
 async function makeTestApiConfig(customConfig?: Partial<IMusicBrainzConfig>): Promise<IMusicBrainzConfig> {
@@ -1357,14 +1378,16 @@ describe('Live integration tests', () => {
 
     describe('Submit API', () => {
       // Repeating this fixed ISRC submission is safe if the test server connection fails.
-      it('Post ISRC Formidable', async () => {
+      it('Post ISRC Formidable', async function () {
+        // Room for the pauses while the server is busy
+        this.timeout(120_000);
         const isrc_Formidable = 'BET671300161';
         const xmlMetadata = new XmlMetadata();
         const xmlRecording = xmlMetadata.pushRecording(mbid.recording.Formidable);
         xmlRecording.isrcList.pushIsrc(isrc_Formidable);
 
-        await mbTestApi.post('recording', xmlMetadata);
-      }).retries(2);
+        await submitWhileBusy(() => mbTestApi.post('recording', xmlMetadata));
+      });
     });
   });
 
