@@ -114,7 +114,8 @@
     "prepublishOnly": "yarn run build:prod",
     "update-biome": "yarn add -D --exact @biomejs/biome && npx @biomejs/biome migrate --write && npm run lint:fix",
     "test:live": "mocha --config .mocharc.live.json",
-    "test:live:compiled": "mocha --config .mocharc.live.compiled.json"
+    "test:live:compiled": "mocha --config .mocharc.live.compiled.json",
+    "deps:refresh": "yarn up -R '**' && yarn dedupe"
   },
   "nyc": {
     "exclude": [
