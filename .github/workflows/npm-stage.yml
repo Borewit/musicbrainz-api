@@ -1,0 +1,176 @@
+name: Stage to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version increment'
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'Borewit/musicbrainz-api' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          # No registry-url or NODE_AUTH_TOKEN: npm authenticates through OIDC.
+
+      - name: Install publishing tools
+        run: |
+          npm install --global 'npm@^11.15.0' corepack
+          corepack enable
+
+      - name: Check branch
+        run: |
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA" || {
+            echo 'master has moved. Start a new workflow run on master.' >&2
+            exit 1
+          }
+
+      - name: Install dependencies
+        # Skip dependency build scripts (esbuild's postinstall is allowed in package.json):
+        # they would run in a job which can request the npm publishing identity.
+        # The release is built with tsc and tested with plain mocha, which need no dependency builds.
+        run: yarn install --immutable --mode=skip-build
+
+      - name: Bump version and create local release commit and tag
+        id: release
+        env:
+          VERSION_INCREMENT: ${{ inputs.version }}
+        run: |
+          case "$VERSION_INCREMENT" in
+            patch|minor|major) ;;
+            *) echo 'Choose patch, minor or major.' >&2; exit 1 ;;
+          esac
+          git config user.name Borewit
+          git config user.email Borewit@users.noreply.github.com
+          npm version "$VERSION_INCREMENT" --message 'chore: release v%s'
+          echo "tag=v$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - name: Build production package
+        run: yarn build
+
+      - name: Test package
+        # Tests the compiled package, which is what gets staged.
+        # Mocked tests only, so staging does not depend on the MusicBrainz servers.
+        run: yarn test:compiled
+
+      - name: Check release is ready to stage
+        run: |
+          git diff --exit-code
+          git diff --cached --exit-code
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA" || {
+            echo 'master has moved. Start a new workflow run on master.' >&2
+            exit 1
+          }
+
+      - name: Stage to npm with OIDC
+        id: stage
+        # Already built and tested above; do not run the redundant prepublishOnly build.
+        run: npm stage publish --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org
+
+      - name: Push release commit and tag
+        id: push
+        # Only once staging succeeded, so a failed publication leaves no tag.
+        # Atomic and fast-forward only: when master has moved, neither is pushed.
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: git push --atomic origin HEAD:refs/heads/master "refs/tags/$RELEASE_TAG"
+
+      - name: Stage summary
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          {
+            echo '### npm staging'
+            echo ''
+            echo "Staged $RELEASE_TAG, and pushed the release commit and tag."
+            echo 'Review and approve the package in [staged packages](https://www.npmjs.com/settings/borewit/staged-packages).'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Staging failure summary
+        # npm may have staged the package before the command failed.
+        if: ${{ failure() && steps.stage.outcome == 'failure' }}
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          {
+            echo '### npm staging failed'
+            echo ''
+            echo "The release commit and tag \`$RELEASE_TAG\` are not pushed."
+            echo "If the package is listed in [staged packages](https://www.npmjs.com/settings/borewit/staged-packages) nonetheless, reject it there before starting a new run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push failure summary
+        # Staged, but the push failed. It can fail after both refs were updated, for example when the
+        # connection drops before the acknowledgement, so check whether master contains the release commit
+        # (master may have moved on since) and the tag points to it.
+        if: ${{ failure() && steps.push.outcome == 'failure' }}
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          release_commit=$(git rev-parse HEAD)
+          # pushed, not-pushed, or unknown when GitHub could not be asked
+          state=unknown
+          # Capture before cutting: without pipefail, a failing ls-remote in a pipe goes unnoticed.
+          if master_ref=$(git ls-remote --exit-code origin refs/heads/master) &&
+            git fetch --quiet origin master; then
+            remote_master=$(printf '%s\n' "$master_ref" | cut -f1)
+            # The peeled ref (^{}) is the commit an annotated tag points to; a lightweight tag has none.
+            if tag_refs=$(git ls-remote origin "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}"); then
+              remote_tag=$(printf '%s\n' "$tag_refs" | awk '$2 ~ /\^\{\}$/ { print $1; found = 1 } END { if (!found) exit 1 }') ||
+                remote_tag=$(printf '%s\n' "$tag_refs" | awk 'NF { print $1; exit }')
+              if git merge-base --is-ancestor "$release_commit" FETCH_HEAD && [ "$remote_tag" = "$release_commit" ]; then
+                state=pushed
+              else
+                state=not-pushed
+              fi
+            fi
+          fi
+          {
+            case "$state" in
+              pushed)
+                echo '### Release commit and tag pushed'
+                echo ''
+                echo "The push reported a failure, but master contains the release commit and the tag \`$RELEASE_TAG\` points to it."
+                echo 'Review and approve the package in [staged packages](https://www.npmjs.com/settings/borewit/staged-packages).'
+                ;;
+              not-pushed)
+                echo '### Release commit and tag not pushed'
+                echo ''
+                echo "The package is staged, but the release commit \`$release_commit\` and tag \`$RELEASE_TAG\` are not both on GitHub:"
+                echo "master is at \`$remote_master\`, and the tag at \`${remote_tag:-missing}\`."
+                echo 'Reject it in [staged packages](https://www.npmjs.com/settings/borewit/staged-packages), and start a new run on master.'
+                ;;
+              *)
+                echo '### Release commit and tag: could not check'
+                echo ''
+                echo 'The package is staged, but the push reported a failure, and GitHub could not be asked whether it went through.'
+                echo "Check whether master contains the release commit \`$release_commit\` and the tag \`$RELEASE_TAG\` points to it:"
+                echo 'if both are true, approve the package in [staged packages](https://www.npmjs.com/settings/borewit/staged-packages); otherwise reject it and start a new run on master.'
+                ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
