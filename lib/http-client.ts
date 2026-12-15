@@ -1,8 +1,8 @@
-import Debug from 'debug';
+import { createDebug } from 'obug';
 
 export type HttpFormData = { [key: string]: string };
 
-const debug = Debug('musicbrainz-api:http-client');
+const debug = createDebug('musicbrainz-api:http-client');
 
 /**
  * Allows multiple entries for the same key
