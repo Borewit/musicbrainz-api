@@ -1055,7 +1055,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:^4.0.0, debug@npm:^4.3.4, debug@npm:^4.3.5":
+"debug@npm:^4.0.0, debug@npm:^4.3.5":
   version: 4.4.3
   resolution: "debug@npm:4.4.3"
   dependencies:
@@ -2225,12 +2225,12 @@ __metadata:
     "@types/uuid": "npm:^11.0.0"
     c8: "npm:^12.0.0"
     chai: "npm:^6.2.0"
-    debug: "npm:^4.3.4"
     del-cli: "npm:^7.0.0"
     http-status-codes: "npm:^2.1.4"
     json-stringify-safe: "npm:^5.0.1"
     jsontoxml: "npm:^1.0.1"
     mocha: "npm:^12.0.3"
+    obug: "npm:^3.0.0"
     rate-limit-threshold: "npm:^0.2.0"
     remark-cli: "npm:^12.0.0"
     remark-preset-lint-recommended: "npm:^7.0.0"
@@ -2335,6 +2335,13 @@ __metadata:
     npm-package-arg: "npm:^11.0.0"
     semver: "npm:^7.3.5"
   checksum: 10c0/8765f4199755b381323da2bff2202b4b15b59f59dba0d1be3f2f793b591321cd19e1b5a686ef48d9753a6bd4868550da632541a45dfb61809d55664222d73e44
+  languageName: node
+  linkType: hard
+
+"obug@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "obug@npm:3.0.0"
+  checksum: 10c0/985625b70ea05a39956da94f406040a0c7d27b1699a14af87b1ea75cba915b5957b75c4acdaccaefa2a86eaf40fc968bc00f6c28755a91496fc91a92b1513b38
   languageName: node
   linkType: hard
 
