@@ -1,5 +1,5 @@
-import Debug from 'debug';
 import { StatusCodes as HttpStatus } from 'http-status-codes';
+import { createDebug } from 'obug';
 import { RateLimitThreshold } from 'rate-limit-threshold';
 import { DigestAuth } from './digest-auth.js';
 import { HttpClient, type IHttpClientOptions, type MultiQueryFormData } from './http-client.js';
@@ -193,7 +193,7 @@ function serializeQuery(query: object): MultiQueryFormData {
 
 export type IFormData = { [key: string]: string | number };
 
-const debug = Debug('musicbrainz-api');
+const debug = createDebug('musicbrainz-api');
 
 export interface IMusicBrainzConfig {
   botAccount?: {
