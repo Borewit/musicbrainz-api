@@ -1,27 +1,24 @@
 name: Dependabot Pull Request
-on: pull_request_target
+# GitHub blocks pull_request_target on public repositories by default.
+# Workflows triggered by Dependabot on pull_request may raise the token permissions below.
+on:
+  pull_request:
+  # Run manually to label all open Dependabot pull requests.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# Runs for one pull request take turns, so an older run cannot overwrite the labels of a newer push.
+concurrency:
+  group: dependabot-labels-${{ github.event.pull_request.number || 'all' }}
+  cancel-in-progress: false
 
 jobs:
-  label-dependabot:
-    name: Correct Dependabot dependency labels
+  label:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.user.login == 'dependabot[bot]' }}
     steps:
-      - name: Fetch Dependabot metadata
-        id: dependabot-metadata
-        uses: dependabot/fetch-metadata@v3
-        with:
-          github-token: "${{ secrets.GITHUB_TOKEN }}"
-
-      - name: Add dev-dependencies label
-        uses: actions-ecosystem/action-add-labels@v1
-        if: ${{ steps.dependabot-metadata.outputs.dependency-type && steps.dependabot-metadata.outputs.dependency-type == 'direct:development' }}
-        with:
-          labels: dev-dependencies
-
-      - name: Remove dependencies label if present
-        uses: actions-ecosystem/action-remove-labels@v1
-        if: ${{ steps.dependabot-metadata.outputs.dependency-type && steps.dependabot-metadata.outputs.dependency-type == 'direct:development' }}
-        continue-on-error: true
-        with:
-          labels: dependencies
+      # Labels npm updates dev-dependencies unless they change what users of the package install.
+      - uses: Borewit/dev-dependency-labeler@v0.2.1
