@@ -14,8 +14,9 @@ A MusicBrainz-API-client for reading and submitting metadata.
 <img src="doc/musicbrainz-api-logo.png" width="40%" style="center"></img>
 
 ## Features
+
 - **Access Metadata**: Retrieve detailed metadata from the [MusicBrainz database](https://musicbrainz.org/).
-- **Submit metadata**: Easily submit new metadata to [MusicBrainz](https://musicbrainz.org/). 
+- **Submit metadata**: Easily submit new metadata to [MusicBrainz](https://musicbrainz.org/).
 - **Smart throttling**: Implements intelligent throttling, allowing bursts of requests while adhering to [MusicBrainz rate limits](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting).
 - **TypeScript Definitions**: Fully typed with built-in [TypeScript](https://www.typescriptlang.org/) definitions for a seamless development experience.
 
@@ -28,6 +29,7 @@ The distributed JavaScript codebase is compliant with the [ECMAScript 2020 (11th
 > See also [CommonJS backward compatibility](#commonjs-backward-compatibility)
 
 ### Requirements
+
 - Node.js: Requires [Node.js version 20](https://nodejs.org/en/about/previous-releases) or higher.
 - Browser: Can be used in browser environments when bundled with a module bundler (not actively tested).
 
@@ -51,12 +53,13 @@ CI always runs the mocked suite, enforcing per-file coverage of at least 95% for
 Coverage reports include only the mocked suite so PR coverage does not depend on access to secrets or live services.
 
 ## Support the Project
+
 If you find this project useful and would like to support its development, consider sponsoring or contributing:
- 
+
 - [Become a sponsor to Borewit](https://github.com/sponsors/Borewit)
- 
+
 - Buy me a coffee:
-  
+
   <a href="https://www.buymeacoffee.com/borewit" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy me A coffee" height="41" width="174"></a>
 
 ## Getting Started
@@ -79,9 +82,9 @@ If you plan to use this module for submitting metadata, please ensure you comply
 import { MusicBrainzApi } from 'musicbrainz-api';
 
 const mbApi = new MusicBrainzApi({
-    appName: 'my-app',
-    appVersion: '0.1.0',
-    appContactInfo: 'user@mail.org',
+  appName: 'my-app',
+  appVersion: '0.1.0',
+  appContactInfo: 'user@mail.org'
 });
 ```
 
@@ -92,44 +95,44 @@ const mbApi = new MusicBrainzApi({
 
 ```js
 const config = {
-    // Optional: MusicBrainz bot account credentials
-    botAccount: {
-        username: 'myUserName_bot',
-        password: 'myPassword',
-    },
+  // Optional: MusicBrainz bot account credentials
+  botAccount: {
+    username: 'myUserName_bot',
+    password: 'myPassword'
+  },
 
-    // Optional: API base URL (default: 'https://musicbrainz.org')
-    baseUrl: 'https://musicbrainz.org',
+  // Optional: API base URL (default: 'https://musicbrainz.org')
+  baseUrl: 'https://musicbrainz.org',
 
-    // Required: Application details
-    appName: 'my-app',
-    appVersion: '0.1.0',
-    appContactInfo: 'user@mail.org',
+  // Required: Application details
+  appName: 'my-app',
+  appVersion: '0.1.0',
+  appContactInfo: 'user@mail.org',
 
-    // Optional: OAuth Bearer access token for authenticated requests.
-    // Requires an HTTPS `baseUrl`. For web-service requests, `botAccount` is not needed.
-    // Submission scopes: `submit_isrc`, `submit_barcode`.
-    accessToken: 'eyJ...',
+  // Optional: OAuth Bearer access token for authenticated requests.
+  // Requires an HTTPS `baseUrl`. For web-service requests, `botAccount` is not needed.
+  // Submission scopes: `submit_isrc`, `submit_barcode`.
+  accessToken: 'eyJ...',
 
-    // Optional: Proxy settings (default: no proxy server)
-    proxy: {
-        host: 'localhost',
-        port: 8888,
-    },
+  // Optional: Proxy settings (default: no proxy server)
+  proxy: {
+    host: 'localhost',
+    port: 8888
+  },
 
-    // Optional: Disable rate limiting (default: false)
-    disableRateLimiting: false,
+  // Optional: Disable rate limiting (default: false)
+  disableRateLimiting: false,
 
-    // Optional: Set max number of request with X seconds
-    //           (default: 15 requests every 18 seconds)
-    rateLimit: [15, 18],
+  // Optional: Set max number of request with X seconds
+  //           (default: 15 requests every 18 seconds)
+  rateLimit: [15, 18],
 
-    // Optional: Maximum GET attempts, including the initial request (default: 10)
-    // Set to 1 to disable retries
-    retryLimit: 10,
+  // Optional: Maximum GET attempts, including the initial request (default: 10)
+  // Set to 1 to disable retries
+  retryLimit: 10,
 
-    // Optional: Time limit for each request attempt in milliseconds (default: no limit)
-    requestTimeout: 15000
+  // Optional: Time limit for each request attempt in milliseconds (default: no limit)
+  requestTimeout: 15000
 };
 
 const mbApi = new MusicBrainzApi(config);
@@ -185,46 +188,55 @@ use the shared entity interfaces because they can contain less information. Incl
 `media`, `relations`, and `releases` remain optional. In a complete result, `null` represents an unknown value; optional
 properties can be omitted.
 
-
 Arguments:
+
 - entity (`string`): `'area'` | `'artist'` | `'collection'` | `'instrument'` | `'label'` | `'place'` | `'release'` | `'release-group'` | `'recording'` | `'series'` | `'work'` | `'url'` | `'event'` | `'genre'` | `'isrc'` | `'iswc'` | `'discid'`
 - MBID (`string`): [(MusicBrainz identifier)](https://wiki.musicbrainz.org/MusicBrainz_Identifier)
 - include arguments (`string[]`), see [Include arguments](#include-arguments)
 
 #### Lookup URLs
 
-There is special method to lookup URL entity / entities by one, or an array of URLs 
+There is special method to lookup URL entity / entities by one, or an array of URLs
 ([MusicBrainz API documentation: url (by text)](https://musicbrainz.org/doc/MusicBrainz_API#url_(by_text))):
 
 ```js
-const urls = await mbApi.lookupUrl(['https://open.spotify.com/track/2AMysGXOe0zzZJMtH3Nizb', 'https://open.spotify.com/track/78Teboqh9lPIxWlIW5RMQL']);
+const urls = await mbApi.lookupUrl([
+  'https://open.spotify.com/track/2AMysGXOe0zzZJMtH3Nizb',
+  'https://open.spotify.com/track/78Teboqh9lPIxWlIW5RMQL'
+]);
 ```
 
-or 
+or
 
 ```js
 const url = await mbApi.lookupUrl('https://open.spotify.com/track/2AMysGXOe0zzZJMtH3Nizb');
 ```
 
 Arguments:
+
 - url (`string` | `string[]`): URL or array of URLs
 - include arguments (`string[]`), see [Include arguments](#include-arguments)
 
 Note that the return type is different, depending on if a single URL or an array of URLs is provided.
 
 ## Browse requests
+
 Browse requests are a direct lookup of all the entities directly linked to another entity ("directly linked" here meaning it does not include entities linked by a relationship).
 
 For example, browse _releases_:
-```js
 
+```js
 const artist_mbid = 'ab2528d9-719f-4261-8098-21849222a0f2';
 
-const releases = await mbApi.browse('release', {
-    track_artist:  artist_mbid,
+const releases = await mbApi.browse(
+  'release',
+  {
+    track_artist: artist_mbid,
     limit: 0,
-    offset: 0,
-  }, ['url-rels', 'isrcs', 'recordings']);
+    offset: 0
+  },
+  ['url-rels', 'isrcs', 'recordings']
+);
 ```
 
 For the optional include arguments (`string[]`), see [Include arguments](#include-arguments).
@@ -236,8 +248,8 @@ const artists = await mbApi.browse('artist', query);
 const artists = await mbApi.browse('artist', query, ['area', 'collection']);
 ```
 
-| Query argument        | Query value        | 
-|-----------------------|--------------------|  
+| Query argument        | Query value        |
+| --------------------- | ------------------ |
 | `query.area`          | Area MBID          |
 | `query.collection`    | Collection MBID    |
 | `query.recording`     | Recording MBID     |
@@ -246,13 +258,14 @@ const artists = await mbApi.browse('artist', query, ['area', 'collection']);
 | `query.work`          | Work MBID          |
 
 ### Browse collection
+
 ```js
 const collections = await mbApi.browse('collection', query);
 const collections = await mbApi.browse('collection', query, ['area', 'artist']);
 ```
 
-| Query argument        | Query value        | 
-|-----------------------|--------------------|  
+| Query argument        | Query value        |
+| --------------------- | ------------------ |
 | `query.area`          | Area MBID          |
 | `query.artist`        | Artist MBID        |
 | `query.editor`        | Editor MBID        |
@@ -265,71 +278,77 @@ const collections = await mbApi.browse('collection', query, ['area', 'artist']);
 | `query.work`          | Work MBID          |
 
 ### Browse events
+
 ```js
 const events = await mbApi.browse('event', query);
 const events = await mbApi.browse('instrument', query, ['area', 'artist']);
 ```
 
-| Query argument        | Query value     | 
-|-----------------------|-----------------|  
-| `query.area`          | Area MBID       |
-| `query.artist`        | Artist MBID     |
-| `query.collection`    | Collection MBID |
-| `query.place`         | Place MBID      |
+| Query argument     | Query value     |
+| ------------------ | --------------- |
+| `query.area`       | Area MBID       |
+| `query.artist`     | Artist MBID     |
+| `query.collection` | Collection MBID |
+| `query.place`      | Place MBID      |
 
 ### Browse instruments
+
 ```js
 const instruments = await mbApi.browse('instrument', query);
 const instruments = await mbApi.browse('instrument', query, ['collection']);
 ```
 
-| Query argument        | Query value        | 
-|-----------------------|--------------------|  
-| `query.collection`    | Collection MBID    |
+| Query argument     | Query value     |
+| ------------------ | --------------- |
+| `query.collection` | Collection MBID |
 
 ### Browse labels
+
 ```js
 const labels = await mbApi.browse('label', query);
 const places = await mbApi.browse('place', query, ['area', 'collection']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.area`       | Area MBID       |
 | `query.collection` | Collection MBID |
 | `query.release`    | Release MBID    |
 
 ### Browse places
+
 ```js
 const places = await mbApi.browse('place', query);
 const places = await mbApi.browse('place', query, ['area', 'collection']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.area`       | Area MBID       |
 | `query.collection` | Collection MBID |
 
 ### Browse recordings
+
 ```js
 const recordings = await mbApi.browse('recording', query, ['artist']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.artist`     | Area MBID       |
 | `query.collection` | Collection MBID |
 | `query.release`    | Release MBID    |
 | `query.work`       | Work MBID       |
 
 ### Browse releases
+
 ```js
 const releases = await mbApi.browse('release', query);
 const releases = await mbApi.browse('release', query, ['artist', 'track']);
 ```
 
-| Query argument        | Query value        | 
-|-----------------------|--------------------|  
+| Query argument        | Query value        |
+| --------------------- | ------------------ |
 | `query.area`          | Area MBID          |
 | `query.artist`        | Artist MBID        |
 | `query.editor`        | Editor MBID        |
@@ -342,25 +361,27 @@ const releases = await mbApi.browse('release', query, ['artist', 'track']);
 | `query.work`          | Work MBID          |
 
 ### Browse release-groups
+
 ```js
 const releaseGroups = await mbApi.browse('release-group', query);
 const releaseGroups = await mbApi.browse('release-group', query, ['artist', 'release']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.artist`     | Artist MBID     |
 | `query.collection` | Collection MBID |
 | `query.release`    | Release MBID    |
 
 ### Browse series
+
 ```js
 const series = await mbApi.browse('series');
 const series = await mbApi.browse('series', ['collection']);
 ```
 
-| Query argument        | Query value        | 
-|-----------------------|--------------------|  
+| Query argument        | Query value        |
+| --------------------- | ------------------ |
 | `query.area`          | Area MBID          |
 | `query.artist`        | Artist MBID        |
 | `query.editor`        | Editor MBID        |
@@ -373,24 +394,26 @@ const series = await mbApi.browse('series', ['collection']);
 | `query.work`          | Work MBID          |
 
 ### Browse works
+
 ```js
 const works = await mbApi.browse('work');
 const series = await mbApi.browse('series', ['artist', 'collection']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.artist`     | Artist MBID     |
 | `query.xollection` | Collection MBID |
 
 ### Browse urls
+
 ```js
 const urls = await mbApi.browse('url');
 const series = await mbApi.browse('series', ['artist', 'collection', 'artist-rels']);
 ```
 
-| Query argument     | Query value     | 
-|--------------------|-----------------|  
+| Query argument     | Query value     |
+| ------------------ | --------------- |
 | `query.artist`     | Artist MBID     |
 | `query.xollection` | Collection MBID |
 
@@ -405,6 +428,7 @@ There are different search fields depending on the entity.
 Searches can be performed using the generic search function: `query(entity: mb.EntityType, query: string | IFormData, offset?: number, limit?: number): Promise<entity>`
 
 Arguments:
+
 - Entity type, which can be one of:
   - `annotation`: [search fields](https://wiki.musicbrainz.org/MusicBrainz_API/Search#Annotation)
   - `area`: [search fields](https://wiki.musicbrainz.org/MusicBrainz_API/Search#Area)
@@ -427,84 +451,89 @@ Arguments:
   - `limit.query`: optional, an integer value defining how many entries should be returned. Only values between 1 and 100 (both inclusive) are allowed. If not given, this defaults to 25.
 
 For example, to search for _release-group_: _"We Will Rock You"_ by _Queen_:
+
 ```js
 const query = 'query=artist:"Queen" AND release:"We Will Rock You"';
-const result = await mbApi.search('release-group', {query});
+const result = await mbApi.search('release-group', { query });
 ```
 
 ##### Example: search Île-de-France
 
 ```js
- mbApi.search('area', 'Île-de-France');
+mbApi.search('area', 'Île-de-France');
 ```
 
 ##### Example: search release by barcode
 
 Search a release with the barcode 602537479870:
+
 ```js
- mbApi.search('release', {query: {barcode: 602537479870}});
+mbApi.search('release', { query: { barcode: 602537479870 } });
 ```
 
 ##### Example: search by object
 
 Same as previous example, but automatically serialize parameters to search query
+
 ```js
- mbApi.search('release', 'barcode: 602537479870');
+mbApi.search('release', 'barcode: 602537479870');
 ```
 
 ##### Example: search artist by artist name
 
 Search artist:
+
 ```js
-const result = await mbApi.search('artist', {query: 'Stromae'});
+const result = await mbApi.search('artist', { query: 'Stromae' });
 ```
 
 ##### Example: search release-group by artist name
 
 Search release-group:
+
 ```js
-const result = await mbApi.search('release-group', {query: 'Racine carrée'});
+const result = await mbApi.search('release-group', { query: 'Racine carrée' });
 ```
 
 ##### Example: search release-group by release-group and an artist
 
 Search a combination of a release-group and an artist.
+
 ```js
-const result = await mbApi.search('release-group', {artist: 'Racine carrée', releasegroup: 'Stromae'});
+const result = await mbApi.search('release-group', { artist: 'Racine carrée', releasegroup: 'Stromae' });
 ```
 
 ## Include arguments
-
 
 ### Subqueries
 
 _Include Arguments_ which allow you to request more information to be included about the entity.
 
-| entity           | supported _include arguments_                                              |
-|------------------|----------------------------------------------------------------------------|
-| `area`           |                                                                            |
-| `artist`         | `recordings`, `releases`, `release-groups`, `works`                        |                             
-| `collection`     | `user-collections` (includes private collections, requires authentication) |
-| `event`          |                                                                            |
-| `genre`          |                                                                            |
-| `instrument`     |                                                                            |
-| `label`          | `releases`                                                                 |
-| `place`          |                                                                            |
-| `recording`      | `artists`, `releases`, `release-groups`, `isrcs`, `url-rels`               |
-| `release`        | `artists`, `collections`, `labels`, `recordings`, `release-groups`         |
-| `release-group`  | `artists`, `releases`                                                      |
-| `series`         |                                                                            | 
-| `work`           |                                                                            | 
-| `url`            |                                                                            |
+| entity          | supported _include arguments_                                              |
+| --------------- | -------------------------------------------------------------------------- |
+| `area`          |                                                                            |
+| `artist`        | `recordings`, `releases`, `release-groups`, `works`                        |
+| `collection`    | `user-collections` (includes private collections, requires authentication) |
+| `event`         |                                                                            |
+| `genre`         |                                                                            |
+| `instrument`    |                                                                            |
+| `label`         | `releases`                                                                 |
+| `place`         |                                                                            |
+| `recording`     | `artists`, `releases`, `release-groups`, `isrcs`, `url-rels`               |
+| `release`       | `artists`, `collections`, `labels`, `recordings`, `release-groups`         |
+| `release-group` | `artists`, `releases`                                                      |
+| `series`        |                                                                            |
+| `work`          |                                                                            |
+| `url`           |                                                                            |
 
 ### Arguments which affect subqueries
 
 Some additional _include parameters_ are supported to specify how much of the data about the linked entities should be included:
 
 | _include argument_ | Description                                                                                                                                                                                                           |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `discids`          | include discids for all media in the releases                                                                                                                                                                         |
-| `media`            | include media for all releases, this includes the # of tracks on each medium and its format.                                                                                                                          |                             
+| `media`            | include media for all releases, this includes the # of tracks on each medium and its format.                                                                                                                          |
 | `isrcs`            | user-collections (includes private collections, requires authentication)include isrcs for all recordings                                                                                                              |
 | `artist-credits`   | include artists credits for all releases and recordings                                                                                                                                                               |
 | `various-artists`  | include only those releases where the artist appears on one of the tracks, but not in the artist credit for the release itself (this is only valid on entity `"artist"` and _include argument_ `"releases request"`). |
@@ -512,9 +541,9 @@ Some additional _include parameters_ are supported to specify how much of the da
 ### Miscellaneous arguments
 
 | _include argument_          | Description                                                                                                                            |
-|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `aliases`                   | include artist, label, area or work aliases; treat these as a set, as they are not deliberately ordered                                |
-| `annotation`                | include annotation                                                                                                                     |                             
+| `annotation`                | include annotation                                                                                                                     |
 | `tags`, `ratings`           | include tags and/or ratings for the entity                                                                                             |
 | `user-tags`, `user-ratings` | same as above, but only return the tags and/or ratings submitted by the specified user                                                 |
 | `genres`, `user-genres`     | include genres (tags in the [genres list](https://musicbrainz.org/genres)): either all or the ones submitted by the user, respectively |
@@ -522,6 +551,7 @@ Some additional _include parameters_ are supported to specify how much of the da
 ### Relationships
 
 You can request relationships with the appropriate includes:
+
 - `area-rels`
 - `artist-rels`
 - `event-rels`
@@ -536,13 +566,13 @@ You can request relationships with the appropriate includes:
 - `url-rels`
 - `work-rels`
 
-These will load relationships between the requested entity and the specific entity type. 
-For example, if you request "work-rels" when looking up an artist, 
-you'll get all the relationships between this artist and any works, 
-and if you request "artist-rels" you'll get the relationships between this artist and any other artists. 
+These will load relationships between the requested entity and the specific entity type.
+For example, if you request "work-rels" when looking up an artist,
+you'll get all the relationships between this artist and any works,
+and if you request "artist-rels" you'll get the relationships between this artist and any other artists.
 As such, keep in mind requesting "artist-rels" for an artist, "release-rels" for a release, etc. will not load all the relationships for the entity, just the ones to other entities of the same type.
 
-In a release request, you might also be interested on relationships for the recordings linked to the release, or the release group linked to the release, or even for the works linked to those recordings that are linked to the release (for example, to find out who played guitar on a specific track, who wrote the lyrics for the song being performed, or whether the release group is part of a series). Similarly, for a recording request, you might want to get the relationships for any linked works. 
+In a release request, you might also be interested on relationships for the recordings linked to the release, or the release group linked to the release, or even for the works linked to those recordings that are linked to the release (for example, to find out who played guitar on a specific track, who wrote the lyrics for the song being performed, or whether the release group is part of a series). Similarly, for a recording request, you might want to get the relationships for any linked works.
 There are three additional includes for this:
 
 - `recording-level-rels`
@@ -551,7 +581,7 @@ There are three additional includes for this:
 
 # Submitting data via XML POST
 
-[Submitting data via XML POST](https://wiki.musicbrainz.org/Development/XML_Web_Service/Version_2#Submitting_data) may be done using personal MusicBrainz credentials. 
+[Submitting data via XML POST](https://wiki.musicbrainz.org/Development/XML_Web_Service/Version_2#Submitting_data) may be done using personal MusicBrainz credentials.
 
 ## Submit ISRC code using XML POST
 
@@ -565,8 +595,8 @@ const xmlMetadata = new XmlMetadata();
 const xmlRecording = xmlMetadata.pushRecording(mbid_Formidable);
 xmlRecording.isrcList.pushIsrc(isrc_Formidable);
 await mbApi.post('recording', xmlMetadata);
-```    
-    
+```
+
 # Migrating from website sessions
 
 The website form methods `login()`, `logout()`, `editEntity()`, and `addIsrc()`
@@ -607,73 +637,76 @@ import { CoverArtArchiveApi } from 'musicbrainz-api';
 const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
-    const coverInfo = await coverArtArchiveApiClient.getReleaseCovers(releaseMbid);
-    if (coverInfo === null) {
-        console.log('No such release, or it has no cover art');
-        return;
-    }
-    for(const image of coverInfo.images) {
-        console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
-    }
+  const coverInfo = await coverArtArchiveApiClient.getReleaseCovers(releaseMbid);
+  if (coverInfo === null) {
+    console.log('No such release, or it has no cover art');
+    return;
+  }
+  for (const image of coverInfo.images) {
+    console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
+  }
 }
 
 fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
-    console.error(`Failed to fetch cover art: ${error.message}`);
-})
+  console.error(`Failed to fetch cover art: ${error.message}`);
+});
 ```
 
 #### Fetch front or back cover for a release
+
 ```js
 import { CoverArtArchiveApi } from 'musicbrainz-api';
 
 const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
-    const coverInfo = await coverArtArchiveApiClient.getReleaseCover(releaseMbid, 'front');
-    console.log(`Cover art url=${coverInfo.url}`);
+  const coverInfo = await coverArtArchiveApiClient.getReleaseCover(releaseMbid, 'front');
+  console.log(`Cover art url=${coverInfo.url}`);
 }
 
 fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
-    console.error(`Failed to fetch cover art: ${error.message}`);
-})
+  console.error(`Failed to fetch cover art: ${error.message}`);
+});
 ```
 
 ### Release Group Cover Art
+
 ```js
 import { CoverArtArchiveApi } from 'musicbrainz-api';
 
 const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
-    const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCovers(releaseMbid);
-    if (coverInfo === null) {
-        console.log('No such release group, or it has no cover art');
-        return;
-    }
-    for(const image of coverInfo.images) {
-        console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
-    }
+  const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCovers(releaseMbid);
+  if (coverInfo === null) {
+    console.log('No such release group, or it has no cover art');
+    return;
+  }
+  for (const image of coverInfo.images) {
+    console.log(`Cover art front=${image.front} back=${image.back} url=${image.image}`);
+  }
 }
 
 fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
-    console.error(`Failed to fetch cover art: ${error.message}`);
-})
+  console.error(`Failed to fetch cover art: ${error.message}`);
+});
 ```
 
 #### Fetch front or back cover for a release-group
+
 ```js
 import { CoverArtArchiveApi } from 'musicbrainz-api';
 
 const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
 async function fetchCoverArt(releaseMbid, coverType = '') {
-    const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCover(releaseMbid, 'front');
-    console.log(`Cover art url=${coverInfo.url}`);
+  const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCover(releaseMbid, 'front');
+  console.log(`Cover art url=${coverInfo.url}`);
 }
 
 fetchCoverArt('976e0677-a480-4a5e-a177-6a86c1900bbf').catch(error => {
-    console.error(`Failed to fetch cover art: ${error.message}`);
-})
+  console.error(`Failed to fetch cover art: ${error.message}`);
+});
 ```
 
 #### Fetch a cover thumbnail
@@ -686,7 +719,9 @@ import { CoverArtArchiveApi } from 'musicbrainz-api';
 
 const coverArtArchiveApiClient = new CoverArtArchiveApi();
 
-const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCover('c8b19d4b-ccac-48e6-8848-4b9a0a4e24c0', 'front', { size: 1200 });
+const coverInfo = await coverArtArchiveApiClient.getReleaseGroupCover('c8b19d4b-ccac-48e6-8848-4b9a0a4e24c0', 'front', {
+  size: 1200
+});
 console.log(`Cover art thumbnail url=${coverInfo.url}`);
 ```
 
@@ -724,6 +759,7 @@ await updateFile(path, patch);
 ```
 
 `toTagPatch(recording, options)` gives:
+
 - from the recording: `title`, `artist`, `artists`, `mbArtistId`, `genres`, `isrcs`, `mbRecordingId`, `mbWorkId`,
   and the credits `composers`, `lyricists`, `writers`, `conductors`, `arrangers`, `producers`, `engineers`, `mixers` and `remixers`;
 - with `release`: `album`, `albumArtist`, `albumArtists`, `mbAlbumArtistId`, `mbReleaseId`, `mbReleaseGroupId`, `mbReleaseTrackId`,
@@ -745,31 +781,33 @@ I recommend CommonJS projects to consider upgrading their project to ECMAScript 
 Please continue reading how to use **musicbrainz-api** in a CommonJS project.
 
 Using Node.js ≥ 22, which is support loading ESM module via require, you can use:
+
 ```js
 const { MusicBrainzApi } = require('musicbrainz-api');
 ```
 
 Other CommonJS projects have to use [dynamic import](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/import) to load the **musicbrainz-api** pure ESM module:
+
 ```js
 async function run() {
-  // Dynamically loads the ESM module in a CommonJS project  
+  // Dynamically loads the ESM module in a CommonJS project
   const { MusicBrainzApi } = await import('musicbrainz-api');
-};
+}
 
 run();
 ```
 
 This is known not to work in TypeScript CommonJS projects, as the TypeScript compiler, in my opinion,
-incorrectly converts the [dynamic import](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/import) 
+incorrectly converts the [dynamic import](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/import)
 to `require()`. To perform the dynamic import in TypeScript, you can use [load-esm](https://github.com/Borewit/load-esm):
 
-```js
-import {loadEsm} from 'load-esm';
+```ts
+import { loadEsm } from 'load-esm';
 
 async function run() {
-    // Dynamically loads the ESM module in a TypeScript CommonJS project  
+  // Dynamically loads the ESM module in a TypeScript CommonJS project
   const { MusicBrainzApi } = await loadEsm<typeof import('musicbrainz-api')>('musicbrainz-api');
-};
+}
 
 run();
 ```

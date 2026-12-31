@@ -47,13 +47,7 @@ export type MiscIncludes = 'aliases' | 'annotation' | TagIncludes | RatingInclud
 export type AreaIncludes = MiscIncludes | RelationsIncludes;
 
 export type ArtistIncludes =
-  | MiscIncludes
-  | RelationsIncludes
-  | SubQueryIncludes
-  | 'recordings'
-  | 'releases'
-  | 'release-groups'
-  | 'works';
+  MiscIncludes | RelationsIncludes | SubQueryIncludes | 'recordings' | 'releases' | 'release-groups' | 'works';
 
 export type CollectionIncludes =
   | 'user-collections'
@@ -79,10 +73,7 @@ export type GenreIncludes = never;
 export type InstrumentIncludes = Exclude<MiscIncludes, RatingIncludes> | RelationsIncludes;
 
 export type LabelIncludes =
-  | MiscIncludes
-  | RelationsIncludes
-  | Exclude<SubQueryIncludes, 'various-artists' | 'isrcs'>
-  | 'releases';
+  MiscIncludes | RelationsIncludes | Exclude<SubQueryIncludes, 'various-artists' | 'isrcs'> | 'releases';
 
 export type PlaceIncludes = MiscIncludes | RelationsIncludes;
 
@@ -110,11 +101,7 @@ export type ReleaseIncludes =
   | 'work-level-rels';
 
 export type ReleaseGroupIncludes =
-  | MiscIncludes
-  | Exclude<SubQueryIncludes, 'various-artists' | 'isrcs'>
-  | RelationsIncludes
-  | 'artists'
-  | 'releases';
+  MiscIncludes | Exclude<SubQueryIncludes, 'various-artists' | 'isrcs'> | RelationsIncludes | 'artists' | 'releases';
 
 export type SeriesIncludes = Exclude<MiscIncludes, RatingIncludes> | RelationsIncludes;
 
@@ -136,13 +123,7 @@ export type IsrcIncludes =
   | 'discids'
   | 'media';
 export type IswcIncludes =
-  | RelationsIncludes
-  | 'artists'
-  | 'artist-credits'
-  | 'aliases'
-  | 'tags'
-  | 'user-tags'
-  | RatingIncludes;
+  RelationsIncludes | 'artists' | 'artist-credits' | 'aliases' | 'tags' | 'user-tags' | RatingIncludes;
 export type DiscIncludes =
   | RelationsIncludes
   | TagIncludes

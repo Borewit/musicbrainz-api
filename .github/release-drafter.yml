@@ -1,8 +1,8 @@
 # Release Drafter template
 # Ref: https://github.com/release-drafter/release-drafter/tree/v7.10.0#configuration-options
 
-name-template: 'v$RESOLVED_VERSION'
-tag-template: 'v$RESOLVED_VERSION'
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
 categories:
   - title: ⚠️ API Changes
     semver-increment: major
@@ -40,7 +40,7 @@ categories:
   # Keep a patch fallback for changes without a category label.
   - type: version-resolver
     semver-increment: patch
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
 template: |
   ## Changes

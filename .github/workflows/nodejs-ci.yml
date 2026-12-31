@@ -5,7 +5,6 @@ on:
   pull_request:
 
 jobs:
-
   build:
     runs-on: ubuntu-latest
 
@@ -24,11 +23,8 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Check code style
-        run: yarn run lint:ts
-
-      - name: Lint Markdown
-        run: yarn run lint:md
+      - name: Lint
+        run: yarn run lint
 
       - name: Build with sourcemaps
         run: yarn run build:dev

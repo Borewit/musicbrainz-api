@@ -194,13 +194,7 @@ export interface IInstrument
 
 export type ReleaseQuality = 'low' | 'normal' | 'high';
 export type ReleaseStatus =
-  | 'Official'
-  | 'Promotion'
-  | 'Bootleg'
-  | 'Pseudo-release'
-  | 'Withdrawn'
-  | 'Expunged'
-  | 'Cancelled';
+  'Official' | 'Promotion' | 'Bootleg' | 'Pseudo-release' | 'Withdrawn' | 'Expunged' | 'Cancelled';
 export type ReleasePackaging =
   | 'Book'
   | 'Box'
