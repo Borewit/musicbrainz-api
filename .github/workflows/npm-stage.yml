@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version increment'
+        description: "Version increment"
         required: true
         default: patch
         type: choice

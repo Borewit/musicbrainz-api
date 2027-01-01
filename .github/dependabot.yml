@@ -17,7 +17,7 @@ updates:
     open-pull-requests-limit: 20
     ignore:
       - dependency-name: "@types/node"
-        update-types: [ "version-update:semver-patch" ]
+        update-types: ["version-update:semver-patch"]
     groups:
       types:
         applies-to: version-updates
